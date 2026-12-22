@@ -50,12 +50,12 @@ jobs:
           brew install --build-bottle x-cmd/pkg/${{ inputs.package }}
           # brew bottle 没有 --output-directory，产物直接落在 cwd
           brew bottle ${{ inputs.package }}
-          ls -la *.bottle.tar.gz
+          ls -la *.bottle*.tar.gz
 
       - uses: actions/upload-artifact@v4
         with:
           name: bottle-${{ matrix.platform }}
-          path: "*.bottle.tar.gz"
+          path: "*.bottle*.tar.gz"
           if-no-files-found: error
 
   publish:
@@ -96,8 +96,9 @@ jobs:
           import glob, hashlib, json, os, re
           out = {}
           for f in sorted(glob.glob("bottles/*.tar.gz")):
-              base = os.path.basename(f)[:-len(".tar.gz")]      # resvg--1.0.0-dev.arm64_sequoia
-              platform = base.split(".")[-1]                    # arm64_sequoia
+              base = os.path.basename(f)[:-len(".tar.gz")]      # resvg--1.0.0-dev.arm64_sequoia.bottle.1
+              stem = base.split(".bottle")[0]                  # resvg--1.0.0-dev.arm64_sequoia
+              platform = stem.split(".")[-1]                   # arm64_sequoia
               h = hashlib.sha256()
               with open(f, "rb") as fh:
                   for chunk in iter(lambda: fh.read(1 << 20), b""):
