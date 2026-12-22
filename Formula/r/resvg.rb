@@ -26,7 +26,7 @@ class Resvg < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_sequoia: "3eee770d0c131df90cc32f8386a68280bdadfc6a85afa653b8644baa9f69fba2"
+    sha256 cellar: :any, arm64_sequoia: "f3bf665b825615c957bf494b11af52177429d8639abc1804661a40bca06840ee"
     root_url "https://github.com/x-cmd/homebrew-pkg/releases/download/v1.0.0-dev"
   end
 
