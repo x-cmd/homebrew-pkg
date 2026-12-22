@@ -32,8 +32,9 @@ jobs:
         include:
           - os: macos-15
             platform: arm64_sequoia
-          - os: macos-13
-            platform: x86_64_ventura
+          # x86_64 的 macos-13 runner 排队太久，先留 arm64 一路（待补）
+          # - os: macos-13
+          #   platform: x86_64_ventura
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -47,13 +48,14 @@ jobs:
       - name: 构建并打出 bottle
         run: |
           brew install --build-bottle x-cmd/pkg/${{ inputs.package }}
-          mkdir -p bottles
-          brew bottle --output-directory=./bottles ${{ inputs.package }}
+          # brew bottle 没有 --output-directory，产物直接落在 cwd
+          brew bottle ${{ inputs.package }}
+          ls -la *.bottle.tar.gz
 
       - uses: actions/upload-artifact@v4
         with:
           name: bottle-${{ matrix.platform }}
-          path: bottles/*.tar.gz
+          path: "*.bottle.tar.gz"
           if-no-files-found: error
 
   publish:
