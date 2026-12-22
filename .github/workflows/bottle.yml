@@ -86,7 +86,7 @@ jobs:
       - name: 取包描述与产物清单
         run: |
           curl -fsSL -o pkg.yml \
-            "https://raw.githubusercontent.com/${{ inputs.pkgbuild_repo }}/${{ inputs.version }}/pkg.yml"
+            "https://raw.githubusercontent.com/${{ inputs.pkgbuild_repo }}/main/${{ inputs.version }}/pkg.yml"
           curl -fsSL -o meta.yml \
             "https://github.com/${{ inputs.pkgbuild_repo }}/releases/download/${{ inputs.tag }}/meta.yml"
 
