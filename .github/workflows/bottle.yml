@@ -77,11 +77,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create ${{ inputs.tag }} bottles/*.tar.gz \
-            --repo ${{ github.repository }} \
-            --title "${{ inputs.package }} ${{ inputs.tag }}" \
-            --notes "Homebrew bottles（CI 自动生成）" \
-            || gh release upload ${{ inputs.tag }} bottles/*.tar.gz --repo ${{ github.repository }}
+          gh release view ${{ inputs.tag }} --repo ${{ github.repository }} >/dev/null 2>&1 \
+            || gh release create ${{ inputs.tag }} --repo ${{ github.repository }} \
+                 --title "${{ inputs.package }} ${{ inputs.tag }}" \
+                 --notes "Homebrew bottles（CI 自动生成）"
+          gh release upload ${{ inputs.tag }} bottles/*.tar.gz --repo ${{ github.repository }} --clobber
 
       - name: 取包描述与产物清单
         run: |
