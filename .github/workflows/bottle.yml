@@ -73,6 +73,21 @@ jobs:
           pattern: bottle-*
           merge-multiple: true
 
+      - name: 按 Homebrew 约定改 bottle 文件名
+        run: |
+          # brew bottle 产出的名字是 resvg--1.0.0-dev.arm64_sequoia.bottle.1.tar.gz，
+          # Homebrew 下载时要的是 resvg-1.0.0-dev.arm64_sequoia.bottle.tar.gz
+          python3 - <<'PY'
+          import glob, os, re
+          for f in glob.glob("bottles/*.tar.gz"):
+              base = os.path.basename(f)[:-len(".tar.gz")]        # resvg--1.0.0-dev.arm64_sequoia.bottle.1
+              stem = base.split(".bottle")[0]                     # resvg--1.0.0-dev.arm64_sequoia
+              new = stem.replace("--", "-", 1) + ".bottle.tar.gz"
+              os.rename(f, os.path.join("bottles", new))
+              print(new)
+          PY
+          ls -la bottles/
+
       - name: 上传 bottle 到 release
         env:
           GH_TOKEN: ${{ github.token }}
