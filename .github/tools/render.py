@@ -112,11 +112,12 @@ def render_brew(pkg_yml, manifest, repo, bottles=None, root_url=None):
     if root_url:
         lines.extend(bottle_block(bottles or {}, root_url))
     lines.append("  def install")
-    lines.append('    prefix.install Dir["*/bin/*"]')
-    lines.append('    prefix.install Dir["*/include"]')
-    lines.append('    prefix.install Dir["*/lib"]')
+    # Homebrew 解包后 cwd 已在 tree 目录里，所以路径不带顶层目录
+    lines.append('    bin.install Dir["bin/*"]')
+    lines.append('    include.install Dir["include/*"]')
+    lines.append('    lib.install Dir["lib/*"]')
     for role, dest in sorted((pkg_yml.get("install") or {}).items()):
-        lines.append(f'    Dir["*/{role}/*"].each do |f|')
+        lines.append(f'    Dir["{role}/*"].each do |f|')
         lines.append(f'      prefix.install f => "{dest}/#{{File.basename(f)}}"')
         lines.append("    end")
     lines.append("  end")

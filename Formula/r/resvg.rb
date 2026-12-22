@@ -26,25 +26,25 @@ class Resvg < Formula
   end
 
   def install
-    prefix.install Dir["*/bin/*"]
-    prefix.install Dir["*/include"]
-    prefix.install Dir["*/lib"]
-    Dir["*/lib.duckdb/*"].each do |f|
+    bin.install Dir["bin/*"]
+    include.install Dir["include/*"]
+    lib.install Dir["lib/*"]
+    Dir["lib.duckdb/*"].each do |f|
       prefix.install f => "lib/duckdb/extensions/#{File.basename(f)}"
     end
-    Dir["*/lib.lua/*"].each do |f|
+    Dir["lib.lua/*"].each do |f|
       prefix.install f => "lib/lua/5.4/#{File.basename(f)}"
     end
-    Dir["*/lib.node/*"].each do |f|
+    Dir["lib.node/*"].each do |f|
       prefix.install f => "lib/node/#{File.basename(f)}"
     end
-    Dir["*/lib.python/*"].each do |f|
+    Dir["lib.python/*"].each do |f|
       prefix.install f => "lib/python3/site-packages/#{File.basename(f)}"
     end
-    Dir["*/lib.shell/*"].each do |f|
+    Dir["lib.shell/*"].each do |f|
       prefix.install f => "lib/x-cmd/#{File.basename(f)}"
     end
-    Dir["*/lib.sqlite/*"].each do |f|
+    Dir["lib.sqlite/*"].each do |f|
       prefix.install f => "lib/sqlite/#{File.basename(f)}"
     end
   end
