@@ -25,6 +25,11 @@ class Resvg < Formula
     end
   end
 
+  bottle do
+    sha256 cellar: :any, arm64_sequoia: "3eee770d0c131df90cc32f8386a68280bdadfc6a85afa653b8644baa9f69fba2"
+    root_url "https://github.com/x-cmd/homebrew-pkg/releases/download/v1.0.0-dev"
+  end
+
   def install
     bin.install Dir["bin/*"]
     include.install Dir["include/*"]
