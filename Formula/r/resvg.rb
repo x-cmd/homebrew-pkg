@@ -30,22 +30,34 @@ class Resvg < Formula
     include.install Dir["include/*"]
     lib.install Dir["lib/*"]
     Dir["lib.duckdb/*"].each do |f|
-      prefix.install f => "lib/duckdb/extensions/#{File.basename(f)}"
+      d = prefix/"lib/duckdb/extensions"
+      d.mkpath
+      d.install f
     end
     Dir["lib.lua/*"].each do |f|
-      prefix.install f => "lib/lua/5.4/#{File.basename(f)}"
+      d = prefix/"lib/lua/5.4"
+      d.mkpath
+      d.install f
     end
     Dir["lib.node/*"].each do |f|
-      prefix.install f => "lib/node/#{File.basename(f)}"
+      d = prefix/"lib/node"
+      d.mkpath
+      d.install f
     end
     Dir["lib.python/*"].each do |f|
-      prefix.install f => "lib/python3/site-packages/#{File.basename(f)}"
+      d = prefix/"lib/python3/site-packages"
+      d.mkpath
+      d.install f
     end
     Dir["lib.shell/*"].each do |f|
-      prefix.install f => "lib/x-cmd/#{File.basename(f)}"
+      d = prefix/"lib/x-cmd"
+      d.mkpath
+      d.install f
     end
     Dir["lib.sqlite/*"].each do |f|
-      prefix.install f => "lib/sqlite/#{File.basename(f)}"
+      d = prefix/"lib/sqlite"
+      d.mkpath
+      d.install f
     end
   end
 end

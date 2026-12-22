@@ -117,8 +117,11 @@ def render_brew(pkg_yml, manifest, repo, bottles=None, root_url=None):
     lines.append('    include.install Dir["include/*"]')
     lines.append('    lib.install Dir["lib/*"]')
     for role, dest in sorted((pkg_yml.get("install") or {}).items()):
+        # Homebrew 的 install 不会自建多级目标目录，先 mkpath
         lines.append(f'    Dir["{role}/*"].each do |f|')
-        lines.append(f'      prefix.install f => "{dest}/#{{File.basename(f)}}"')
+        lines.append(f'      d = prefix/"{dest}"')
+        lines.append("      d.mkpath")
+        lines.append("      d.install f")
         lines.append("    end")
     lines.append("  end")
     lines.append("end")
