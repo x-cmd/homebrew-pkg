@@ -26,7 +26,8 @@ class Spinip < Formula
   end
 
   def install
-    # 归档里是 spinip-0.3.0-<target>/spinip
-    bin.install Dir["*/spinip"]
+    # 归档里是 spinip-0.3.0-<target>/spinip；Homebrew 会剥掉 tarball 的顶层目录，
+    # 两种布局都认（不剥时是 */spinip，剥了就是 spinip）
+    bin.install Dir["spinip", "*/spinip"].first
   end
 end

@@ -26,7 +26,7 @@ class TokenActuary < Formula
   end
 
   def install
-    # 归档里是单文件 token-actuary-<plat>
+    # 归档里是单文件 token-actuary-<plat>（macOS 包里还有 ._ 资源叉，不匹配这个 glob）
     bin.install Dir["token-actuary-*"].first => "token-actuary"
   end
 end
