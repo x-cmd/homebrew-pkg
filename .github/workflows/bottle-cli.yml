@@ -1,0 +1,134 @@
+# 给 CLI 配方出 Homebrew bottle —— **预编译产物不该让用户机器去 build**。
+#
+# 为什么：配方里只有 url + sha256（上游 release 的 tarball），Homebrew 对
+# **没有 bottle 的 formula 一律走 build 流程**（哪怕 install 段只是复制文件），
+# 于是会要 Xcode/CLT。出了 bottle 之后，用户装就是解压，不碰编译器。
+#
+# 触发：workflow_dispatch（要写权限）
+name: bottle-cli
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "包名（配方里的类名小写）"
+        required: true
+        default: spinip
+      formula:
+        description: "配方文件相对路径"
+        required: true
+        default: Formula/s/spinip.rb
+      tag:
+        description: "bottle 的 release tag（放在本仓的 release 里）"
+        required: true
+        default: bottles-v0.1.0
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: arm64_sequoia
+          - os: macos-13
+            platform: x86_64_ventura
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 接上本地 tap
+        run: |
+          rm -rf "$(brew --repository)/Library/Taps/x-cmd/homebrew-pkg" || true
+          brew tap x-cmd/pkg "$GITHUB_WORKSPACE"
+
+      - name: 构建并打出 bottle
+        run: |
+          brew install --build-bottle "x-cmd/pkg/${{ inputs.package }}"
+          brew bottle "${{ inputs.package }}"
+          ls -la *.bottle*.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bottle-${{ matrix.platform }}
+          path: "*.bottle*.tar.gz"
+          if-no-files-found: error
+
+  publish:
+    name: 发布 bottle 并写进配方
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: bottles
+          pattern: bottle-*
+          merge-multiple: true
+
+      - name: 按 Homebrew 约定改名并算哈希
+        run: |
+          python3 - <<'PY' > bottles.json
+          import glob, hashlib, json, os
+          out = {}
+          for f in sorted(glob.glob("bottles/*.tar.gz")):
+              base = os.path.basename(f)[:-len(".tar.gz")]   # spinip--0.3.0.arm64_sequoia.bottle.1
+              stem = base.split(".bottle")[0]                 # spinip--0.3.0.arm64_sequoia
+              platform = stem.split(".")[-1]
+              new = stem.replace("--", "-", 1) + ".bottle.tar.gz"
+              os.rename(f, os.path.join("bottles", new))
+              h = hashlib.sha256()
+              with open(os.path.join("bottles", new), "rb") as fh:
+                  for chunk in iter(lambda: fh.read(1 << 20), b""):
+                      h.update(chunk)
+              out[platform] = h.hexdigest()
+              print(new)
+          PY
+          cat bottles.json
+
+      - name: 上传 bottle 到 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" \
+                 --title "${{ inputs.package }} bottles" \
+                 --notes "Homebrew bottles（CI 自动生成）"
+          gh release upload "${{ inputs.tag }}" bottles/*.bottle.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: 把 bottle 段写进配方
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          bottles = json.load(open("bottles.json"))
+          path = os.environ["FORMULA"]
+          s = open(path).read()
+          lines = ["  bottle do"]
+          for platform in sorted(bottles):
+              lines.append(f'    sha256 cellar: :any, {platform}: "{bottles[platform]}"')
+          lines.append(f'    root_url "{os.environ["ROOT_URL"]}"')
+          lines.append("  end")
+          block = "\n".join(lines)
+          # 旧的 bottle 段换掉，没有就插到 install 段之前
+          s = re.sub(r"\n  bottle do\n(?:    .*\n)*?  end\n", "\n", s)
+          s = s.replace("\n  def install\n", "\n" + block + "\n\n  def install\n")
+          open(path, "w").write(s)
+          print(block)
+          PY
+        env:
+          FORMULA: ${{ inputs.formula }}
+          ROOT_URL: https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag }}
+
+      - name: 提交配方
+        run: |
+          git config user.name  "edwinjhlee"
+          git config user.email "edwin.jh.lee@gmail.com"
+          git add "${{ inputs.formula }}"
+          git commit -m "bottle：${{ inputs.package }} 的 bottle 已发布" || exit 0
+          git push origin HEAD:main
