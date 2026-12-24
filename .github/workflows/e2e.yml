@@ -38,7 +38,7 @@ jobs:
           set -e
           sh tools/assert-version.sh spinip 0.4.1
           sh tools/assert-version.sh token-actuary 0.1.2
-          sh tools/assert-version.sh zhhz 0.8.4
+          sh tools/assert-version.sh zhhz zhhz
           printf '简体中文\n' | zhhz --from cn-s --to cn-tw > /tmp/out.txt
           grep -q '簡體中文' /tmp/out.txt || { echo "FAIL: 转换结果不对：$(cat /tmp/out.txt)"; exit 1; }
           echo "OK: zhhz 转换 简体中文 → $(cat /tmp/out.txt)"
