@@ -1,0 +1,44 @@
+# 端到端测试：**brew 真装、真跑、断言输出**。
+#
+# 平台：macos（arm64 + x86_64）
+# 注：没有 bottle 的 formula，brew 会走 build 流程（runner 上有 Xcode，够用）；
+#     出了 bottle 之后这一步就变成「下载 + 解压」。
+name: e2e
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-13
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 接上 tap 并安装
+        run: |
+          set -e
+          rm -rf "$(brew --repository)/Library/Taps/x-cmd/homebrew-pkg" || true
+          brew tap x-cmd/pkg "$GITHUB_WORKSPACE"
+          brew install x-cmd/pkg/spinip x-cmd/pkg/token-actuary x-cmd/pkg/zhhz
+
+      - name: 跑起来并断言
+        run: |
+          set -e
+          sh tools/assert-version.sh spinip 0.4.1
+          sh tools/assert-version.sh token-actuary 0.1.2
+          sh tools/assert-version.sh zhhz 0.8.4
+          printf '简体中文\n' | zhhz --from cn-s --to cn-tw > /tmp/out.txt
+          grep -q '簡體中文' /tmp/out.txt || { echo "FAIL: 转换结果不对：$(cat /tmp/out.txt)"; exit 1; }
+          echo "OK: zhhz 转换 简体中文 → $(cat /tmp/out.txt)"
