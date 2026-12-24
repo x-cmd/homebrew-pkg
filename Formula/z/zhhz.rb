@@ -26,6 +26,8 @@ class Zhhz < Formula
   end
 
   def install
-    bin.install "bin/zhhz"
+    # 归档里是 bin/zhhz；Homebrew 会剥掉 tarball 的顶层目录（这里顶层就是 bin/）
+    # ⇒ 两种布局都认
+    bin.install Dir["zhhz", "bin/zhhz"].first
   end
 end
