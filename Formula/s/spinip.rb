@@ -2,26 +2,26 @@
 class Spinip < Formula
   desc "Speed-pin the fastest edge IPs to your /etc/hosts — a zero-daemon Zig CLI."
   homepage "https://github.com/spinip/spinip"
-  version "0.3.0"
+  version "0.4.1"
   license "MIT"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-aarch64-macos.tar.xz"
-      sha256 "2360aa3870c78abb98f2c616f0e5446c8940b4a2e51d24a25e30415df34a01e6"
+      url "https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.4.1-aarch64-macos.tar.xz"
+      sha256 "38544a37b6c97b3044453b388685a7eba66f3558e7a2538164a685e849f998c7"
     else
-      url "https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-macos.tar.xz"
-      sha256 "c7ee76aafc82a3aceb24c626e9a87db99beef4f3593fd8ff37d96e8437f2a144"
+      url "https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.4.1-x86_64-macos.tar.xz"
+      sha256 "8b00812cd560de9fae71d67ce59d8d21e4c0628b414efd7709ec337bb34dad58"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-aarch64-linux-gnu.tar.xz"
-      sha256 "b7902f3cab3845d8dee4fa784cc0a1e36e35aa7016024024b089108b94ab0fa1"
+      url "https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.4.1-aarch64-linux-gnu.tar.xz"
+      sha256 "35b13e1e742c693baf9cd45a37ba82c3e88460c812b200de40fd022c14c1fcab"
     else
-      url "https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.3.0-x86_64-linux-gnu.tar.xz"
-      sha256 "6120996d81ce39e814a94dbf5e884dbb0b3e080d4c41e3aabf0107ac43b3786e"
+      url "https://github.com/spinip/spinip/releases/download/v0.3.0/spinip-0.4.1-x86_64-linux-gnu.tar.xz"
+      sha256 "8ddc7ea8ab623eaabfffabd44afd702fd8a600177fccbc17d97610c85a6742a6"
     end
   end
 
