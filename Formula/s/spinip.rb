@@ -7,21 +7,21 @@ class Spinip < Formula
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.5.0-aarch64-macos.tar.xz"
-      sha256 "38544a37b6c97b3044453b388685a7eba66f3558e7a2538164a685e849f998c7"
+      url "https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-aarch64-macos.tar.xz"
+      sha256 "83be6763d6a84df9f8dcc31d5e26f05880f5b66b8a422c67221caf1c839823f5"
     else
-      url "https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.5.0-x86_64-macos.tar.xz"
-      sha256 "8b00812cd560de9fae71d67ce59d8d21e4c0628b414efd7709ec337bb34dad58"
+      url "https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-x86_64-macos.tar.xz"
+      sha256 "d7a1ed49ab375703a20c8f41f943e421f6a00c6f159974e3594e42a17e199e52"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.5.0-aarch64-linux-gnu.tar.xz"
-      sha256 "35b13e1e742c693baf9cd45a37ba82c3e88460c812b200de40fd022c14c1fcab"
+      url "https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-aarch64-linux-gnu.tar.xz"
+      sha256 "6de047277a64c35e7faf91e207e086c9d46f5d237d5fdeab0b046a0418593a2e"
     else
-      url "https://github.com/spinip/spinip/releases/download/v0.4.1/spinip-0.5.0-x86_64-linux-gnu.tar.xz"
-      sha256 "8ddc7ea8ab623eaabfffabd44afd702fd8a600177fccbc17d97610c85a6742a6"
+      url "https://github.com/spinip/spinip/releases/download/v0.5.0/spinip-0.5.0-x86_64-linux-gnu.tar.xz"
+      sha256 "5da005db1c0f778716ac010b3ba847c8dcb89e3ef35687395bc758459deb4946"
     end
   end
 
